@@ -12,15 +12,22 @@ key handling.
 
 ## Three tool versions
 
-| Tool | Format | Lives in |
+The single source of truth lives in `skills/edgepack-install/` and `copilot/`.
+For clone-and-go, the skill is **also committed** into the dirs each tool reads
+from, so opening this repo is enough — no install step:
+
+| Tool | Format | Committed in repo at |
 |---|---|---|
-| Claude Code | Skill (`SKILL.md` + scripts) | `~/.claude/skills/edgepack-install/` (or `<repo>/.claude/skills/`) |
-| Cursor | Skill (same format) | `~/.cursor/skills/edgepack-install/` (or `<repo>/.cursor/skills/`) |
+| Claude Code | Skill (`SKILL.md` + scripts) | `<repo>/.claude/skills/edgepack-install/` |
+| Cursor | Skill (same format) | `<repo>/.cursor/skills/edgepack-install/` |
 | GitHub Copilot | Prompt files + `AGENTS.md` | `<repo>/.github/prompts/*.prompt.md` + `<repo>/AGENTS.md` |
 
 Claude Code and Cursor share one skill artifact (both read `SKILL.md`). GitHub
 Copilot has no skills directory, so it gets `.github/prompts/edgepack-install.prompt.md`
 and `edgepack-detect.prompt.md` plus a repo-root `AGENTS.md`.
+
+`install.sh` is only needed to deploy the skill **outside** this repo — e.g.
+user-level `~/.claude/skills` / `~/.cursor/skills`, or into another project.
 
 ## Layout
 
@@ -39,9 +46,11 @@ edgepack-skills/
     AGENTS.md
 ```
 
-## Install
+## Install (optional — only for use outside this repo)
 
-From the edge-pack repository on the target machine:
+Inside this repo nothing needs installing; the skill is committed in
+`.claude/`, `.cursor/`, and `.github/`. Use `install.sh` only to deploy it
+elsewhere:
 
 ```bash
 # User-level Claude Code + Cursor, plus Copilot files in this repo:

@@ -52,41 +52,38 @@ those choices for you:
 
 ---
 
-## Install the skill
+## Just clone the repo — no install step
 
-Run this once on the target machine, from inside the edge-pack repository:
+The skill is committed into the directories each tool already reads from, so
+cloning (or opening) this repository is all you need:
 
-```bash
-# Claude Code + Cursor (for your user) and Copilot files in this repo:
-edgepack-skills/install.sh
-```
-
-Pick specific tools, or install into a specific project, with `--targets` and
-`--project`:
-
-```bash
-# Only Claude Code and Cursor:
-edgepack-skills/install.sh --targets claude,cursor
-
-# Only GitHub Copilot, into this repo (.github/prompts + AGENTS.md):
-edgepack-skills/install.sh --targets copilot --project .
-
-# Project-local skills for another repo, copied instead of symlinked:
-edgepack-skills/install.sh --copy --project /path/to/repo \
-  --targets claude-project,cursor-project,copilot
-```
-
-Where each tool reads the skill from:
-
-| Tool | Installed to |
+| Tool | Reads the skill from (committed in this repo) |
 |---|---|
-| Claude Code | `~/.claude/skills/edgepack-install/` (or `<repo>/.claude/skills/`) |
-| Cursor | `~/.cursor/skills/edgepack-install/` (or `<repo>/.cursor/skills/`) |
-| GitHub Copilot | `<repo>/.github/prompts/*.prompt.md` + `<repo>/AGENTS.md` |
+| Claude Code | `.claude/skills/edgepack-install/` |
+| Cursor | `.cursor/skills/edgepack-install/` |
+| GitHub Copilot | `.github/prompts/*.prompt.md` + `AGENTS.md` |
 
-After installing, **restart Claude Code / Cursor (or start a new chat)** so the
-skill is picked up. For GitHub Copilot, the prompts are available immediately in
-Copilot Chat.
+Open this repo in Claude Code or Cursor (start a new chat so it's picked up), or
+use `/edgepack-install` in GitHub Copilot Chat. That's it.
+
+### Optional: make it available outside this repo
+
+If you want the skill in Claude Code / Cursor for **every** project (not only
+when this repo is open), install it at the user level once:
+
+```bash
+# ~/.claude/skills + ~/.cursor/skills:
+edgepack-skills/install.sh --targets claude,cursor
+```
+
+Or drop the Copilot prompts + `AGENTS.md` into another repo:
+
+```bash
+edgepack-skills/install.sh --targets copilot --project /path/to/repo
+```
+
+`install.sh` is purely a convenience for these out-of-repo cases — it is **not**
+required to use the skill inside this repository.
 
 ---
 
@@ -181,7 +178,7 @@ Everything else is automated.
 
 | Symptom | Fix |
 |---|---|
-| Assistant doesn't find the skill | Restart Claude Code / Cursor or start a new chat after running `install.sh`. |
+| Assistant doesn't find the skill | Make sure you opened this repo (the skill lives in `.claude/skills/` and `.cursor/skills/`), then start a new chat. For global use, run `edgepack-skills/install.sh --targets claude,cursor`. |
 | "could not locate edgepack-installer" | Run from inside the repo, or set `EDGEPACK_REPO=/path/to/edge-pack`. |
 | Reports the host as unsupported | Expected on non-Intel or unsupported OS/kernel; the detection output explains the blocking reason. |
 | It keeps asking a question | That choice is a genuine tie (base standard-vs-realtime, or an IPU present). Answer once and it proceeds. |
