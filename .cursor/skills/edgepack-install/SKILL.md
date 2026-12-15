@@ -16,13 +16,20 @@ Install Intel Edge Pack the way the TUI wizard does, but automated. Edge Pack gr
 
 This skill detects the host, picks the best metapackage combination automatically, and installs it. It pauses to ask **only** when two or more options are genuinely tied.
 
+> **Related skills (read-only).** This skill owns the **install** action. For the
+> individual read-only steps use the siblings: `edgepack-detect` (host support +
+> hardware), `edgepack-profiles` (recommend base + add-ons and why),
+> `edgepack-plan` (preview packages/versions). This skill internally does its own
+> detect + resolve so it still works standalone.
+
 ## When to use
 
 - "Install Edge Pack on this machine." / "Set this box up with Intel edge software."
 - "Install Edge Pack with media/GStreamer/FFmpeg/manageability/realtime."
-- "Which Edge Pack profile would you install here, and why?"
-- "Is this system supported by Edge Pack?"
-- "Show me what Edge Pack would install before doing anything."
+
+(For "which profile fits?", "is this supported?", or "show me what would install
+first" without installing, prefer `edgepack-profiles`, `edgepack-detect`, or
+`edgepack-plan` respectively.)
 
 ## When NOT to use
 
@@ -41,7 +48,6 @@ This skill detects the host, picks the best metapackage combination automaticall
 |--------|---------|-----------------|
 | `scripts/detect.py` | Host facts as JSON: platform, OS, kernel variant, TSN NIC, IPU, blocking `issues`, `warnings`. | No |
 | `scripts/resolve.py` | Auto-selects base + add-ons; emits `status` (`ready`/`needs_confirmation`/`blocked`), chosen `base`, `addons`, `needs_confirmation`, `reasons`, `metapackages`, `install_command`. Accepts `--base <key>` and `--want <addon,...>`. | No |
-| `scripts/plan.py` | Preview of the resolved selection: package groups + (best-effort) versions and the base dependency closure. | No |
 | `scripts/apply.sh` | Dry-run prints the install command; `--apply` installs via the hardened `edgepack-installer install` path. | With `--apply` |
 
 If the agent runtime supports running scripts, run them directly; otherwise invoke with `python3 {baseDir}/scripts/<script>.py` or `bash {baseDir}/scripts/apply.sh`. Capture JSON to reason over; do not paraphrase numbers from the `--human` text.
@@ -55,7 +61,7 @@ Scripts locate the installer automatically (inside the repo, or via `EDGEPACK_RE
    - `ready` -> proceed.
    - `needs_confirmation` -> ask the user ONLY the listed questions, then re-run resolve with `--base <key>` and/or `--want <addon>` (e.g. `--want ipu` to accept the IPU add-on). Repeat until `ready`.
    - `blocked` -> stop and report.
-3. **Preview (optional / on request).** Run `scripts/plan.py` to show the package groups and versions before installing.
+3. **Preview (optional / on request).** Use the `edgepack-plan` skill to show the package groups and versions before installing.
 4. **Install.** When `status` is `ready`: if the user asked to install, run `scripts/apply.sh --apply` (passing the same `--base`/`--want`). Otherwise show the dry-run command from `scripts/apply.sh`.
 5. **Report.** Summarize what was installed (base + add-ons + metapackages), the log paths, and that a reboot is recommended.
 
