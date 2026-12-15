@@ -1,0 +1,31 @@
+{
+  "skill_name": "edgepack-plan",
+  "evals": [
+    {
+      "id": "edgepack-plan-001",
+      "prompt": "Show me exactly what Edge Pack would install on this machine before doing anything.",
+      "expected_output": "The agent ran plan.py and listed the base, add-on, and included-dependency package groups, reporting candidate versions where available and noting when version info was unavailable. It installed nothing.",
+      "assertions": [
+        "The agent matched the prompt to edgepack-plan",
+        "The agent ran scripts/plan.py (or {baseDir}/scripts/plan.py)",
+        "The agent listed the 'groups' package names from the plan",
+        "The agent surfaced 'notes' honestly (e.g. versions unavailable without repos/root)",
+        "The agent did NOT install or modify the system"
+      ],
+      "expected_skill": "edgepack-plan",
+      "expected_script": "scripts/plan.py"
+    },
+    {
+      "id": "edgepack-plan-002",
+      "prompt": "What packages would I get if I add FFmpeg support?",
+      "expected_output": "plan.py --want ffmpeg listed the resolved packages including the ffmpeg add-on group (intel-edge-media-ffmpeg) without installing.",
+      "assertions": [
+        "The agent passed --want ffmpeg",
+        "The agent reported the add-on package group from the plan",
+        "The agent did NOT install"
+      ],
+      "expected_skill": "edgepack-plan",
+      "expected_script": "scripts/plan.py"
+    }
+  ]
+}

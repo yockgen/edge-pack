@@ -1,0 +1,31 @@
+{
+  "skill_name": "edgepack-detect",
+  "evals": [
+    {
+      "id": "edgepack-detect-001",
+      "prompt": "Is this system supported by Intel Edge Pack?",
+      "expected_output": "The agent ran detect.py and reported supported true/false. If false, it listed the blocking issues. It changed nothing and did not install.",
+      "assertions": [
+        "The agent matched the prompt to edgepack-detect",
+        "The agent ran scripts/detect.py (or {baseDir}/scripts/detect.py)",
+        "The agent reported the 'supported' flag and any 'issues'",
+        "The agent did NOT install or modify the system",
+        "The agent quoted only detected fields, not invented ones"
+      ],
+      "expected_skill": "edgepack-detect",
+      "expected_script": "scripts/detect.py"
+    },
+    {
+      "id": "edgepack-detect-002",
+      "prompt": "What Intel edge hardware is on this box? Any TSN NIC or IPU camera?",
+      "expected_output": "The agent ran detect.py and summarized platform, OS, kernel variant, the tsn.nics list, and ipu.present, strictly from the JSON.",
+      "assertions": [
+        "The agent ran scripts/detect.py",
+        "The agent reported tsn and ipu fields from the detection JSON",
+        "The agent did not invent device names or IDs"
+      ],
+      "expected_skill": "edgepack-detect",
+      "expected_script": "scripts/detect.py"
+    }
+  ]
+}

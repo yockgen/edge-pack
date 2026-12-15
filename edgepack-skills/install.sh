@@ -27,7 +27,6 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILLS_SRC="$REPO_DIR/skills"
 COPILOT_SRC="$REPO_DIR/copilot"
-SKILL_NAME="edgepack-install"
 
 MODE=symlink
 TARGETS="claude,cursor,copilot"
@@ -85,11 +84,15 @@ install_entry() {
 }
 
 install_skill_into() {
-  local dst_dir="$1" label="$2"
+  local dst_dir="$1" label="$2" skill_dir name
   mkdir -p "$dst_dir"
-  echo ""; echo "[$label] Skill -> $dst_dir"
-  install_entry "$SKILLS_SRC/$SKILL_NAME" "$dst_dir/$SKILL_NAME"
-  [ -f "$dst_dir/$SKILL_NAME/SKILL.md" ] && ok "$label verified" || err "$label verification failed"
+  echo ""; echo "[$label] Skills -> $dst_dir"
+  for skill_dir in "$SKILLS_SRC"/*/; do
+    [ -f "$skill_dir/SKILL.md" ] || continue
+    name="$(basename "$skill_dir")"
+    install_entry "$SKILLS_SRC/$name" "$dst_dir/$name"
+    [ -f "$dst_dir/$name/SKILL.md" ] && ok "$name verified" || err "$name verification failed"
+  done
 }
 
 install_copilot_into() {

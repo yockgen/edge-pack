@@ -50,27 +50,27 @@ recommended after a successful install.
 
 ---
 
-## 2. What the skill can do
+## 2. The skills
 
-One skill, `edgepack-install`, covers the whole flow. Everything is read-only
-until you explicitly ask to install.
+There are **four** Edge Pack skills. The first three are read-only; only
+`edgepack-install` changes the system. Claude picks the right one from what you
+say — you don't name them.
 
-| Capability | Say something like | Changes the system? |
-|---|---|---|
-| **Check support** | "Is this system supported by Edge Pack?" | No — read-only |
-| **Recommend a profile** | "Which Edge Pack profile fits this box, and why?" | No — read-only |
-| **Preview packages** | "Show me what Edge Pack would install first." | No — read-only |
-| **Install (auto)** | "Install Edge Pack on this machine." | Yes — installs |
-| **Install with extras** | "Install Edge Pack with GStreamer and manageability." | Yes — installs |
+| Skill | What it does | Say something like | Changes the system? |
+|---|---|---|---|
+| `edgepack-detect` | Host facts + support check (platform, OS, kernel variant, TSN NIC, IPU). | "Is this system supported by Edge Pack?" | No |
+| `edgepack-profiles` | Recommends the base profile + add-ons and explains why. | "Which Edge Pack profile fits this box, and why?" | No |
+| `edgepack-plan` | Previews the exact apt packages and versions. | "Show me what Edge Pack would install first." | No |
+| `edgepack-install` | Detects, resolves, and installs via the hardened installer. | "Install Edge Pack on this machine." / "...with GStreamer." | Yes |
 
-Under the hood the skill runs four small scripts, which Claude calls for you:
+The three read-only skills are composable preflight steps. `edgepack-install`
+runs its own detect + resolve internally, so "Install Edge Pack" works on its
+own without calling the others first.
 
-| Script | Role | Changes the system? |
-|---|---|---|
-| `detect.py` | Host facts: platform, Ubuntu version, kernel variant, TSN NIC, IPU. | No |
-| `resolve.py` | Auto-selects base profile + add-ons; flags tied options. | No |
-| `plan.py` | Previews the exact packages and versions. | No |
-| `apply.sh` | Installs via the hardened `edgepack-installer` path. | Only with `--apply` |
+Each skill wraps one or two small scripts — `detect.py` (host facts),
+`resolve.py` (auto-select base + add-ons), `plan.py` (package preview), and
+`apply.sh` (install via the hardened `edgepack-installer` path, the only one
+that changes anything, and only with `--apply`).
 
 ---
 
@@ -140,8 +140,8 @@ Everything else is automated.
 The same skill is committed for other assistants, so cloning the repo is enough
 for them too:
 
-- **Cursor** — `.cursor/skills/edgepack-install/`; open the repo and start a new chat.
-- **GitHub Copilot** — `.github/prompts/*.prompt.md` + `AGENTS.md`; use `/edgepack-install` or `/edgepack-detect` in Copilot Chat.
+- **Cursor** — `.cursor/skills/edgepack-{detect,profiles,plan,install}/`; open the repo and start a new chat.
+- **GitHub Copilot** — `.github/prompts/*.prompt.md` + `AGENTS.md`; use `/edgepack-detect`, `/edgepack-profiles`, `/edgepack-plan`, or `/edgepack-install` in Copilot Chat.
 
 ### Under the hood
 

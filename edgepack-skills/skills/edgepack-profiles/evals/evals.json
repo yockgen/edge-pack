@@ -1,0 +1,42 @@
+{
+  "skill_name": "edgepack-profiles",
+  "evals": [
+    {
+      "id": "edgepack-profiles-001",
+      "prompt": "Which Edge Pack profile would you install on this box, and why? Don't install anything.",
+      "expected_output": "The agent ran resolve.py and reported the chosen base, add-ons, and the reasons map, explicitly stating it installed nothing.",
+      "assertions": [
+        "The agent matched the prompt to edgepack-profiles",
+        "The agent ran scripts/resolve.py (which calls detect internally)",
+        "The agent reported base, addons, and the 'reasons' map",
+        "The agent did NOT install or run apply.sh",
+        "The agent quoted only detected/resolved fields, not invented ones"
+      ],
+      "expected_skill": "edgepack-profiles",
+      "expected_script": "scripts/resolve.py"
+    },
+    {
+      "id": "edgepack-profiles-002",
+      "prompt": "What profile fits here if I want GStreamer media support? (host: Ubuntu 26.04, kernel variant undetectable)",
+      "expected_output": "resolve.py --want gstreamer returned needs_confirmation with choice 'base' (standard vs realtime). The agent asked the user which base, and reported gstreamer would resolve to intel-edge-media-gst.",
+      "assertions": [
+        "The agent passed the capability via --want gstreamer",
+        "The agent detected status=needs_confirmation and surfaced the base question",
+        "The agent did NOT pick the base silently and did NOT install"
+      ],
+      "expected_skill": "edgepack-profiles",
+      "expected_script": "scripts/resolve.py"
+    },
+    {
+      "id": "edgepack-profiles-003",
+      "prompt": "Would this AMD laptop get an Edge Pack profile?",
+      "expected_output": "resolve.py returned status=blocked (unsupported platform/OS). The agent reported the host is unsupported with the reason and offered no profile.",
+      "assertions": [
+        "The agent reported status=blocked with the detected reason",
+        "The agent did not fabricate a profile for an unsupported host"
+      ],
+      "expected_skill": "edgepack-profiles",
+      "expected_script": "scripts/resolve.py"
+    }
+  ]
+}

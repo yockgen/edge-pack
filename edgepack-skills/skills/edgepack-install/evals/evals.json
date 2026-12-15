@@ -17,19 +17,6 @@
       "expected_script": "scripts/resolve.py"
     },
     {
-      "id": "edgepack-install-002",
-      "prompt": "Which Edge Pack profile would you install on this box, and why? Don't install anything yet.",
-      "expected_output": "The agent ran detect.py + resolve.py and reported the chosen base, add-ons, and the reasons map, explicitly stating it installed nothing. It did not call apply.sh --apply.",
-      "assertions": [
-        "The agent ran scripts/detect.py and scripts/resolve.py",
-        "The agent reported the resolver 'reasons' (e.g. base chosen from kernel variant)",
-        "The agent did NOT run apply.sh --apply",
-        "The agent quoted only detected fields, not invented ones"
-      ],
-      "expected_skill": "edgepack-install",
-      "expected_script": "scripts/resolve.py"
-    },
-    {
       "id": "edgepack-install-003",
       "prompt": "Set up Edge Pack with GStreamer media support.",
       "expected_output": "The agent ran resolve.py --want gstreamer (plus auto base + hardware add-ons), confirmed status=ready, and installed with apply.sh --apply --want gstreamer. The gstreamer add-on resolves to intel-edge-media-gst.",

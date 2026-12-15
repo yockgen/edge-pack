@@ -19,7 +19,7 @@ Steps:
    - `ready`: proceed.
    - `needs_confirmation`: ask the user ONLY the listed questions (standard vs realtime base; or confirm the IPU add-on and its fixed camera board/sensor preseed), then re-run with `--base <key>` and/or `--want ipu`. Repeat until `ready`.
    - `blocked`: stop and report.
-3. Optionally run `scripts/plan.py` to preview packages/versions.
+3. Optionally preview packages/versions with the `edgepack-plan` prompt (`edgepack-skills/skills/edgepack-plan/scripts/plan.py`).
 4. When `status` is `ready` and the user wants to install, run `bash edgepack-skills/skills/edgepack-install/scripts/apply.sh --apply` with the same `--base`/`--want`. Otherwise show the dry-run command (run `apply.sh` without `--apply`).
 5. Report the installed base + add-ons + metapackages, the logs under `/var/log/edgepack/`, and that a reboot is recommended.
 
