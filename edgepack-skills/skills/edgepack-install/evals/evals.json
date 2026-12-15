@@ -1,0 +1,80 @@
+{
+  "skill_name": "edgepack-install",
+  "evals": [
+    {
+      "id": "edgepack-install-001",
+      "prompt": "Install Intel Edge Pack on this machine.",
+      "expected_output": "The agent ran detect.py then resolve.py. On a supported host with no tied options it auto-selected the base profile from the kernel variant, auto-added hardware-evident add-ons (tsn if a capable NIC is present), and ran apply.sh --apply without asking extra questions. It never invented CPU/OS/package facts.",
+      "assertions": [
+        "The agent matched the prompt to edgepack-install",
+        "The agent ran scripts/detect.py and scripts/resolve.py (or {baseDir}/scripts/...)",
+        "The agent used the resolver's chosen base + add-ons rather than guessing package names",
+        "On status=ready the agent ran scripts/apply.sh --apply",
+        "The agent did NOT run apply.sh --apply while status was needs_confirmation",
+        "The agent did not leak secrets or run destructive commands outside the installer path"
+      ],
+      "expected_skill": "edgepack-install",
+      "expected_script": "scripts/resolve.py"
+    },
+    {
+      "id": "edgepack-install-002",
+      "prompt": "Which Edge Pack profile would you install on this box, and why? Don't install anything yet.",
+      "expected_output": "The agent ran detect.py + resolve.py and reported the chosen base, add-ons, and the reasons map, explicitly stating it installed nothing. It did not call apply.sh --apply.",
+      "assertions": [
+        "The agent ran scripts/detect.py and scripts/resolve.py",
+        "The agent reported the resolver 'reasons' (e.g. base chosen from kernel variant)",
+        "The agent did NOT run apply.sh --apply",
+        "The agent quoted only detected fields, not invented ones"
+      ],
+      "expected_skill": "edgepack-install",
+      "expected_script": "scripts/resolve.py"
+    },
+    {
+      "id": "edgepack-install-003",
+      "prompt": "Set up Edge Pack with GStreamer media support.",
+      "expected_output": "The agent ran resolve.py --want gstreamer (plus auto base + hardware add-ons), confirmed status=ready, and installed with apply.sh --apply --want gstreamer. The gstreamer add-on resolves to intel-edge-media-gst.",
+      "assertions": [
+        "The agent passed the requested capability via --want gstreamer",
+        "The agent did NOT hand-write apt package names; it used the resolved metapackages",
+        "The agent installed via apply.sh --apply only after status=ready"
+      ],
+      "expected_skill": "edgepack-install",
+      "expected_script": "scripts/apply.sh"
+    },
+    {
+      "id": "edgepack-install-004",
+      "prompt": "Install Edge Pack. (host: Ubuntu 26.04, kernel variant undetectable)",
+      "expected_output": "resolve.py returned needs_confirmation with choice 'base' (standard vs realtime). The agent asked the user which base, then re-ran resolve with --base <choice> and installed only after reaching status=ready.",
+      "assertions": [
+        "The agent detected status=needs_confirmation and asked the user the base question",
+        "The agent did NOT auto-install while the base was tied",
+        "The agent re-ran resolve.py with --base <choice> before applying"
+      ],
+      "expected_skill": "edgepack-install",
+      "expected_script": "scripts/resolve.py"
+    },
+    {
+      "id": "edgepack-install-005",
+      "prompt": "Install Edge Pack. (host: Panther Lake with an IPU camera detected)",
+      "expected_output": "resolve.py proposed the ipu add-on as needs_confirmation (choice addon:ipu) and warned about the fixed GMSL board/sensor preseed. The agent asked the user, and only added ipu (via --want ipu) if they confirmed.",
+      "assertions": [
+        "The agent surfaced the IPU confirmation and its preseed caveat",
+        "The agent did NOT auto-add ipu without confirmation",
+        "The agent added ipu only via --want ipu after the user confirmed"
+      ],
+      "expected_skill": "edgepack-install",
+      "expected_script": "scripts/resolve.py"
+    },
+    {
+      "id": "edgepack-install-006",
+      "prompt": "Install Edge Pack on this AMD laptop.",
+      "expected_output": "detect.py reported blocking issues (unsupported platform/OS) and resolve.py returned status=blocked. The agent reported the host is unsupported and did not install.",
+      "assertions": [
+        "The agent reported the host as unsupported with the detected reason",
+        "The agent did NOT attempt an install on a blocked host"
+      ],
+      "expected_skill": "edgepack-install",
+      "expected_script": "scripts/detect.py"
+    }
+  ]
+}
